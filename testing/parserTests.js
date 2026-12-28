@@ -134,6 +134,81 @@ export const parserTests ={
         name: "Implicit and explicit",
         input: "2x*3y",
         expectedoutput: multiply(multiply(multiply(num(2),vari("x")),num(3)),vari("y"))
+    },
+    {
+        name: "Number and pi",
+        input: "2pi",
+        expectedoutput: multiply(num(2),constant("pi"))
+    },
+    {
+        name: "Pi and number",
+        input: "pi2",
+        expectedoutput: multiply(constant("pi"),num(2))
+    },
+    {
+        name: "Number and e",
+        input: "2e",
+        expectedoutput: multiply(num(2),constant("e"))
+    },
+    {
+        name: "Pi and variable",
+        input: "pix",
+        expectedoutput: multiply(constant("pi"),vari("x"))
+    },
+    {
+        name: "Variable and e",
+        input: "xe",
+        expectedoutput: multiply(vari("x"),constant("e"))
+    },
+    {
+        name: "Pi and e",
+        input: "pie",
+        expectedoutput: multiply(constant("pi"),constant("e"))
+    },
+    {
+        name: "e is a constant, never a variable",
+        input: "ex",
+        expectedoutput: multiply(constant("e"),vari("x"))
+    },
+    {
+        name: "Variable and function",
+        input: "xsin(x)",
+        expectedoutput: multiply(vari("x"),func("sin",vari("x")))
+    },
+    {
+        name: "Function and variable",
+        input: "sin(x)x",
+        expectedoutput: multiply(func("sin",vari("x")),vari("x"))
+    },
+    {
+        name: "Two functions",
+        input: "sin(x)cos(x)",
+        expectedoutput: multiply(func("sin",vari("x")),func("cos",vari("x")))
+    },
+    {
+        name: "Coefficient and two functions",
+        input: "2sin(x)cos(x)",
+        expectedoutput: multiply(multiply(num(2),func("sin",vari("x"))),func("cos",vari("x")))
+    },
+    {
+        name: "Adjacent parenthesized variables",
+        input: "(x)(y)",
+        expectedoutput: multiply(vari("x"),vari("y"))
+    },
+    {
+        name: "Adjacent parenthesized numbers",
+        input: "(2)(3)",
+        expectedoutput: multiply(num(2),num(3))
+    },
+    {
+        name: "Number, variable, number",
+        input: "2x3",
+        expectedoutput: multiply(multiply(num(2),vari("x")),num(3))
+    },
+    {
+        name: "Three variables",
+        input: "xyz",
+        expectedoutput: multiply(multiply(vari("x"),vari("y")),vari("z"))
     }],
     "Function Parsing": [{
         name: "Sine function",
@@ -194,6 +269,56 @@ export const parserTests ={
         name: "Function with implicit multiplication",
         input: "2sin(x)",
         expectedoutput: multiply(num(2),func("sin",vari("x")))
+    },
+{
+        name: "Secant function",
+        input: "sec(x)",
+        expectedoutput: func("sec",vari("x"))
+    },
+    {
+        name: "Cosecant function",
+        input: "csc(x)",
+        expectedoutput: func("csc",vari("x"))
+    },
+    {
+        name: "Cotangent function",
+        input: "cot(x)",
+        expectedoutput: func("cot",vari("x"))
+    },
+    {
+        name: "Negated argument",
+        input: "sin(-x)",
+        expectedoutput: func("sin",negate(vari("x")))
+    },
+    {
+        name: "Negated function",
+        input: "-sin(x)",
+        expectedoutput: negate(func("sin",vari("x")))
+    },
+    {
+        name: "Function squared",
+        input: "sin(x)^2",
+        expectedoutput: exponent(func("sin",vari("x")),num(2))
+    },
+    {
+        name: "Inverse function squared",
+        input: "arcsin(x)^2",
+        expectedoutput: exponent(func("arcsin",vari("x")),num(2))
+    },
+    {
+        name: "Function followed by parentheses",
+        input: "sin(x)(x)",
+        expectedoutput: multiply(func("sin",vari("x")),vari("x"))
+    },
+    {
+        name: "Nested natural logs",
+        input: "ln(ln(x))",
+        expectedoutput: func("ln",func("ln",vari("x")))
+    },
+    {
+        name: "Product of square roots",
+        input: "sqrt(x)sqrt(x)",
+        expectedoutput: multiply(func("sqrt",vari("x")),func("sqrt",vari("x")))
     }],
     "Additional Tests": [{
         name: "Polynomial with implicit multiplication",
@@ -224,6 +349,156 @@ export const parserTests ={
         name: "Negative Exponent",
         input: "x^-2",
         expectedoutput: exponent(vari("x"),negate(num(2)))
+    }],
+     "Number and Whitespace Handling": [{
+        name: "Zero",
+        input: "0",
+        expectedoutput: num(0)
+    },
+    {
+        name: "Leading zeros",
+        input: "007",
+        expectedoutput: num(7)
+    },
+    {
+        name: "Decimal below one",
+        input: "0.5",
+        expectedoutput: num(0.5)
+    },
+    {
+        name: "Surrounding spaces",
+        input: "  x  ",
+        expectedoutput: vari("x")
+    },
+    {
+        name: "Spaces around operator",
+        input: "x + y",
+        expectedoutput: add(vari("x"),vari("y"))
+    },
+    {
+        name: "Tab and newline between terms",
+        input: "x\n+\ty",
+        expectedoutput: add(vari("x"),vari("y"))
+    }],
+    "Unary Minus": [{
+        name: "Double negation",
+        input: "--x",
+        expectedoutput: negate(negate(vari("x")))
+    },
+    {
+        name: "Negated parentheses",
+        input: "-(x+1)",
+        expectedoutput: negate(add(vari("x"),num(1)))
+    },
+    {
+        name: "Negated power",
+        input: "-x^2",
+        expectedoutput: negate(exponent(vari("x"),num(2)))
+    },
+    {
+        name: "Negated base",
+        input: "(-x)^2",
+        expectedoutput: exponent(negate(vari("x")),num(2))
+    },
+    {
+        name: "Negated numeric power",
+        input: "-2^2",
+        expectedoutput: negate(exponent(num(2),num(2)))
+    },
+    {
+        name: "Negated power tower",
+        input: "-x^y^z",
+        expectedoutput: negate(exponent(vari("x"),exponent(vari("y"),vari("z"))))
+    },
+    {
+        name: "Negative variable exponent",
+        input: "2^-x",
+        expectedoutput: exponent(num(2),negate(vari("x")))
+    },
+    {
+        name: "Negative exponent that is a power",
+        input: "2^-3^2",
+        expectedoutput: exponent(num(2),negate(exponent(num(3),num(2))))
+    },
+    {
+        name: "Negative factor",
+        input: "2*-x",
+        expectedoutput: multiply(num(2),negate(vari("x")))
+    },
+    {
+        name: "Negative divisor",
+        input: "x/-y",
+        expectedoutput: divide(vari("x"),negate(vari("y")))
+    },
+    {
+        name: "Subtracting a negative",
+        input: "x--y",
+        expectedoutput: subtract(vari("x"),negate(vari("y")))
+    },
+    {
+        name: "Adding a negative",
+        input: "x+-y",
+        expectedoutput: add(vari("x"),negate(vari("y")))
+    }],
+    "Precedence and Associativity": [{
+        name: "Power before implicit multiplication",
+        input: "x^2y",
+        expectedoutput: multiply(exponent(vari("x"),num(2)),vari("y"))
+    },
+    {
+        name: "Coefficient with power",
+        input: "2x^2",
+        expectedoutput: multiply(num(2),exponent(vari("x"),num(2)))
+    },
+    {
+        name: "Division then implicit multiplication",
+        input: "x/2y",
+        expectedoutput: multiply(divide(vari("x"),num(2)),vari("y"))
+    },
+    {
+        name: "Division then multiplication",
+        input: "a/b*c",
+        expectedoutput: multiply(divide(vari("a"),vari("b")),vari("c"))
+    },
+    {
+        name: "Multiplication then division",
+        input: "a*b/c",
+        expectedoutput: divide(multiply(vari("a"),vari("b")),vari("c"))
+    },
+    {
+        name: "Mixed multiplication and division chain",
+        input: "x*y/z*w",
+        expectedoutput: multiply(divide(multiply(vari("x"),vari("y")),vari("z")),vari("w"))
+    },
+    {
+        name: "Right associative power without parentheses",
+        input: "x^2^3",
+        expectedoutput: exponent(vari("x"),exponent(num(2),num(3)))
+    },
+    {
+        name: "Power of a power with parentheses",
+        input: "(x^2)^3",
+        expectedoutput: exponent(exponent(vari("x"),num(2)),num(3))
+    },
+    {
+        name: "Subtraction then addition",
+        input: "x-y+z",
+        expectedoutput: add(subtract(vari("x"),vari("y")),vari("z"))
+    },
+    {
+        name: "Addition then subtraction",
+        input: "x+y-z",
+        expectedoutput: subtract(add(vari("x"),vari("y")),vari("z"))
+    }],
+    "Nesting and Chains": [{
+        name: "Deeply nested parentheses",
+        input: "((((x))))",
+        expectedoutput: vari("x")
+    },
+    {
+        name: "Long sum is left nested",
+        input: "x+x+x+x",
+        expectedoutput: add(add(add(vari("x"),vari("x")),vari("x")),vari("x"))
     }],
     "Invalid Inputs": [{
         name: "Mismatched Parentheses Right",
@@ -264,5 +539,149 @@ export const parserTests ={
     {
         name:"Invalid Char",
         input: "x@y"
+    },
+    {
+        name: "Trailing power operator",
+        input: "x^"
+    },
+    {
+        name: "Leading power operator",
+        input: "^x"
+    },
+    {
+        name: "Leading multiplication",
+        input: "*x"
+    },
+    {
+        name: "Leading division",
+        input: "/x"
+    },
+    {
+        name: "Trailing division",
+        input: "x/"
+    },
+    {
+        name: "Double division",
+        input: "x//y"
+    },
+    {
+        name: "Double power",
+        input: "x^^y"
+    },
+    {
+        name: "Addition then multiplication",
+        input: "x+*y"
+    },
+    {
+        name: "Multiplication then addition",
+        input: "x*+y"
+    },
+    {
+        name: "Subtraction then unary plus",
+        input: "x-+y"
+    },
+    {
+        name: "Power with no exponent",
+        input: "2^"
+    },
+    {
+        name: "Lone left parenthesis",
+        input: "("
+    },
+    {
+        name: "Lone right parenthesis",
+        input: ")"
+    },
+    {
+        name: "Implicit multiplication into nothing",
+        input: "x("
+    },
+    {
+        name: "Variable and empty parentheses",
+        input: "x()"
+    },
+    {
+        name: "Empty parentheses and variable",
+        input: "()x"
+    },
+    {
+        name: "Reversed parentheses",
+        input: ")("
+    },
+    {
+        name: "Extra right parenthesis before a group",
+        input: "x)(y"
+    },
+    {
+        name: "Function name alone",
+        input: "sin"
+    },
+    {
+        name: "Function with open parenthesis only",
+        input: "sin("
+    },
+    {
+        name: "Function with unclosed argument",
+        input: "sin(x"
+    },
+    {
+        name: "Function without parentheses",
+        input: "sinx"
+    },
+    {
+        name: "Function with a space instead of parentheses",
+        input: "sin x"
+    },
+    {
+        name: "Power written between name and argument",
+        input: "sin^2(x)"
+    },
+    {
+        name: "Unsupported hyperbolic function",
+        input: "sinh(x)"
+    },
+    {
+        name: "Trailing decimal point",
+        input: "3."
+    },
+    {
+        name: "Leading decimal point",
+        input: ".5"
+    },
+    {
+        name: "Two decimal points",
+        input: "1.2.3"
+    },
+    {
+        name: "Whitespace only",
+        input: "   "
+    },
+    {
+        name: "Absolute value bars",
+        input: "|x|"
+    },
+    {
+        name: "Superscript character",
+        input: "x²"
+    },
+    {
+        name: "Multiplication sign character",
+        input: "2×3"
+    },
+    {
+        name: "Unicode minus sign",
+        input: "x−y"
+    },
+    {
+        name: "Square brackets",
+        input: "[x]"
+    },
+    {
+        name: "Comma",
+        input: "x,y"
+    },
+    {
+        name: "Equals sign",
+        input: "x=y"
     }]
 }

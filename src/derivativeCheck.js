@@ -1,7 +1,7 @@
 import {evaluate} from "./evaluation.js";
-import {varList} from "./astUtils.js";
+import {varList, dependsOn} from "./astUtils.js";
 
-export function derivativeCheck(derivative, original, differentiatingVar="x"){
+export function derivativeCheck(derivative, original, differentiatingVar="x", minpoints=7){
     const testPoints=[3.41,0.137,-0.862,1.37,-0.347,-2.71,0.291,-1.23,2.63,0.418,1.91,0.673,4.3,0.829,-0.826];
     const varsList=[...new Set(varList(original))];
     let passcount=0;
@@ -75,13 +75,12 @@ export function derivativeCheck(derivative, original, differentiatingVar="x"){
     if (skipcount>0){
         console.warn("Skipped "+skipcount+" tests due to NaN/Infinity");
     }
-    console.log("Pass count: "+passcount+", Skip count: "+skipcount+", Fail count: "+failcount);
-    const passed=(failcount===0 && passcount>6);
+    const passed=(failcount===0 && passcount>=minpoints);
     let reason="ok";
     if (!passed){
         if (failcount>0){
             reason="Failed at:"+JSON.stringify(failedPoints);
-        } else if (passcount<=6){
+        } else if (passcount<minpoints){
             reason="Not enough tests passed:"+passcount+" passed, "+skipcount+" skipped, "+failcount+" failed";
         }
     }

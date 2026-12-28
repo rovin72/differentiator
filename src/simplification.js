@@ -321,7 +321,7 @@ export function collectTerms(expression){
                 } else if (isSame(coeff,num(1))){
                     termList.push(term);
                 } else {
-                    termList.push(multiply(coeff, term));
+                    termList.push(unflatten([coeff, ... flatten(term, "multiply")], multiply));
                 }
             }
             if((groupedAddends.get("nums")||0)!==0){
